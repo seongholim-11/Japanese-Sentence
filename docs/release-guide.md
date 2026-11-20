@@ -133,7 +133,7 @@ App Store Connect는 **칸마다 허용 크기가 정해져 있어요.** 올리�
 
 순서(Apple 로그인이 필요한 단계는 직접):
 
-1. `eas build --platform ios --profile production` → 끝나면 빌드 번호가 자동으로 올라가요(`appVersionSource: remote`). 버전은 `1.0.0` 그대로 두면 돼요.
+1. `eas build --platform ios --profile production` → 끝나면 빌드 번호가 자동으로 올라가요(`appVersionSource: remote`). **1.0.0은 이미 승인되어 닫혔으므로 버전을 `1.0.1`로 올려야 해요**(안 올리면 ITMS-90186/90062로 업로드가 거절돼요). App Store Connect에서 새 버전 `1.0.1`을 만들고 그 칸에 새 빌드를 연결하세요.
 2. `eas submit --platform ios --latest` → App Store Connect에서 "처리 중"이 끝날 때까지 기다려요(보통 10~30분, 메일이 와요).
 3. TestFlight(내부 테스트 그룹에 본인과 새 빌드 추가)에서 실기기로 설치해 **화면 녹화**를 찍어요(순서는 `docs/review-notes.md`).
 4. App Store Connect > 앱 버전 > "빌드"에서 **새 빌드를 선택**하고, 앱 심사 정보 > 메모에 `docs/review-notes.md`의 영문 블록을 붙인 뒤 다시 제출해요.
