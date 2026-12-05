@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bar, Btn, IconButton } from '../components/Bits';
-import { GridCell, grid } from '../components/Grid';
+import { GridCell, grid, gridScroll } from '../components/Grid';
 import { Txt } from '../components/Txt';
 import { deckMeta } from '../data/decks';
 import { dialogues } from '../data/dialogues';
@@ -53,7 +53,7 @@ export function DialogueListScreen({ progress, onOpen, onBack }: Props) {
       </View>
       <Bar pct={(done.size / dialogues.length) * 100} color={meta.color} track={colors.border} height={6} />
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} style={gridScroll} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
         {dialogues.map((d, i) => {
           const finished = done.has(i);
           const state = finished ? '완료' : i === pos ? '이어서' : '미완료';

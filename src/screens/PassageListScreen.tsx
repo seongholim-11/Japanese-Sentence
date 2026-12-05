@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bar, Btn, IconButton } from '../components/Bits';
-import { GridCell, grid } from '../components/Grid';
+import { GridCell, grid, gridScroll } from '../components/Grid';
 import { Txt } from '../components/Txt';
 import { deckMeta } from '../data/decks';
 import { passages } from '../data/passages';
@@ -50,7 +50,7 @@ export function PassageListScreen({ progress, onOpen, onBack }: Props) {
       </View>
       <Bar pct={(done.size / passages.length) * 100} color={meta.color} track={colors.border} height={6} />
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} style={gridScroll} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
         {passages.map((p, i) => {
           const finished = done.has(p.id);
           const current = p.id === pos;

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bar, Btn, IconButton } from '../components/Bits';
-import { GridCell, grid } from '../components/Grid';
+import { GridCell, grid, gridScroll } from '../components/Grid';
 import { Txt } from '../components/Txt';
 import { CardDeckId, cardDecks, deckMeta, getSetSize, setCards, setCount, setRange, setTitle, usesSetSize } from '../data/decks';
 import { Progress, SetRef, roundState, setKey } from '../progress';
@@ -63,7 +63,7 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
         <Btn label={`헷갈린 카드 ${weak > 20 ? '20장 먼저 ' : ''}복습 (${weak}장)`} height={38} size={14} onPress={() => onWeak(deck)} />
       )}
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} style={gridScroll} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
         {Array.from({ length: count }, (_, set) => {
           const ref = { deck, set };
           const cards = setCards(deck, set);
