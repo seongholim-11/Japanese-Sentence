@@ -11,7 +11,8 @@ import { ReadingMode } from '../progress';
 import { speak, stopSpeech } from '../speech';
 import { colors, createStyles } from '../theme';
 
-export type HideMode = 'ja' | 'ko' | 'none';
+// 'all'(둘 다 가리기)은 짧은글 화면에서만 쓴다
+export type HideMode = 'all' | 'ja' | 'ko' | 'none';
 
 const HIDE_OPTIONS: { id: HideMode; label: string; short: string }[] = [
   { id: 'ja', label: '일본어 가리기', short: '일본어 가림' },

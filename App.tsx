@@ -22,6 +22,9 @@ import { stopSpeech } from './src/speech';
 import { LoadErrorScreen, ResetNoticeBanner, SaveErrorBanner } from './src/components/Notice';
 import { CardDeckId, DeckId, applySetSize, deckMeta } from './src/data/decks';
 import { dialogues } from './src/data/dialogues';
+import { passages } from './src/data/passages';
+import { PassageListScreen } from './src/screens/PassageListScreen';
+import { PassageScreen } from './src/screens/PassageScreen';
 import { RoundResult, SetRef, dateKey, dueIds, isFavorite, roundState, useProgress } from './src/progress';
 import { DialogueScreen, HideMode } from './src/screens/DialogueScreen';
 import { DecksScreen } from './src/screens/DecksScreen';
@@ -52,6 +55,8 @@ type Screen =
   | { name: 'review'; deck: CardDeckId; queue: string[]; pos: number; weak?: boolean }
   | { name: 'dialogues' }
   | { name: 'dialogue'; index: number }
+  | { name: 'passages' }
+  | { name: 'passage'; id: string }
   | { name: 'done'; result: RoundResult };
 
 export default function App() {
@@ -76,7 +81,7 @@ export default function App() {
   }, []);
   fontState.fallback = !fontsLoaded && (!!fontError || fontTimeout);
 
-  const { progress, loadError, saveError, resetNotice, dismissResetNotice, lastGrade, undoLastGrade, clearLastGrade, resetAll, restoreProgress, retryLoad, retrySave, toggleFavorite, setPrefs, setSetSize, setLastDeck, openSet, mark, review, quizAnswer, recordQuiz, completeDialogue, setGoal } = useProgress();
+  const { progress, loadError, saveError, resetNotice, dismissResetNotice, lastGrade, undoLastGrade, clearLastGrade, resetAll, restoreProgress, retryLoad, retrySave, toggleFavorite, setPrefs, setSetSize, setLastDeck, openSet, mark, review, quizAnswer, recordQuiz, completeDialogue, completePassage, setGoal } = useProgress();
 
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [revealed, setRevealed] = useState(false);
@@ -118,14 +123,20 @@ export default function App() {
     setScreen({ name: 'dialogues' });
   };
 
+  const goPassages = () => {
+    stopSpeech();
+    setScreen({ name: 'passages' });
+  };
+
   // 안드로이드 뒤로 가기: 학습·완료 → 세트 목록 → 홈
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen.name === 'home') return false;
       if (screen.name === 'study' || screen.name === 'quiz') goSets(screen.set.deck);
       else if (screen.name === 'done') goSets(screen.result.deck);
-      else if (screen.name === 'sets' || screen.name === 'search' || screen.name === 'dialogues') goTab('decks');
+      else if (screen.name === 'sets' || screen.name === 'search' || screen.name === 'dialogues' || screen.name === 'passages') goTab('decks');
       else if (screen.name === 'dialogue') goDialogues();
+      else if (screen.name === 'passage') goPassages();
       else goHome();
       return true;
     });
@@ -146,6 +157,8 @@ export default function App() {
     setLastDeck(id);
     if (id === 'dialogue') {
       setScreen({ name: 'dialogues' });
+    } else if (id === 'passage') {
+      setScreen({ name: 'passages' });
     } else {
       setScreen({ name: 'sets', deck: id });
     }
@@ -157,6 +170,28 @@ export default function App() {
     setHide('ja');
     setShown({});
     setScreen({ name: 'dialogue', index });
+  };
+
+  const openPassage = (id: string) => {
+    setLastDeck('passage');
+    setHide('all');
+    setShown({});
+    setScreen({ name: 'passage', id });
+  };
+
+  // 홈에서 누르면 읽기 덱은 지금 차례인 편으로 바로 간다
+  const openFromHome = (id: DeckId) => {
+    if (id === 'dialogue') openDialogue(progress.dialogue.pos);
+    else if (id === 'passage') openPassage(progress.passage.pos);
+    else openDeck(id);
+  };
+
+  const onPassageDone = (id: string) => {
+    stopSpeech();
+    setShown({});
+    const next = completePassage(id);
+    if (next === null) goHome();
+    else setScreen({ name: 'passage', id: next });
   };
 
   const startSet = (s: SetRef) => {
@@ -181,7 +216,7 @@ export default function App() {
 
   // 홈의 복습 카드: 오늘 복습할 카드를 최대 20장까지 보여 준다. 없으면 그 덱의 세트 목록으로
   const onReview = (id: DeckId) => {
-    if (id === 'dialogue') return openDialogue(progress.dialogue.pos);
+    if (id === 'dialogue' || id === 'passage') return openFromHome(id);
     const queue = dueIds(progress, id).slice(0, REVIEW_MAX);
     if (queue.length === 0) return openDeck(id);
     setRevealed(false);
@@ -217,7 +252,7 @@ export default function App() {
   let body;
   switch (screen.name) {
     case 'home':
-      body = <HomeScreen progress={progress} onReview={onReview} onOpenDeck={(id) => (id === 'dialogue' ? openDialogue(progress.dialogue.pos) : openDeck(id))} onOpenSet={startSet} onNavigate={goTab} />;
+      body = <HomeScreen progress={progress} onReview={onReview} onOpenDeck={openFromHome} onOpenSet={startSet} onNavigate={goTab} />;
       break;
     case 'decks':
       body = <DecksScreen
@@ -355,6 +390,34 @@ export default function App() {
         />
       );
       break;
+    case 'passages':
+      body = <PassageListScreen progress={progress} onOpen={openPassage} onBack={() => goTab('decks')} />;
+      break;
+    case 'passage': {
+      const index = Math.max(0, passages.findIndex((p) => p.id === screen.id));
+      body = (
+        <PassageScreen
+          key={passages[index].id}
+          passage={passages[index]}
+          index={index}
+          count={passages.length}
+          round={progress.passage.round}
+          hide={hide}
+          shown={shown}
+          onHide={(m) => {
+            setHide(m);
+            setShown({});
+          }}
+          onToggleLine={(i) => setShown((s) => ({ ...s, [i]: !s[i] }))}
+          onReset={() => setShown({})}
+          onDone={() => onPassageDone(passages[index].id)}
+          onBack={goPassages}
+          rate={progress.prefs.speechRate}
+          reading={progress.prefs.reading}
+        />
+      );
+      break;
+    }
     case 'done':
       body = (
         <DoneScreen

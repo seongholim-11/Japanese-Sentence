@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bar, Btn, IconButton } from '../components/Bits';
+import { GridCell, grid } from '../components/Grid';
 import { Txt } from '../components/Txt';
 import { deckMeta } from '../data/decks';
 import { dialogues } from '../data/dialogues';
@@ -10,7 +11,6 @@ import { Progress } from '../progress';
 import { colors, createStyles } from '../theme';
 
 const CARD_H = 160;
-const GAP = 12;
 const LABEL = (i: number, title: string, state: string) => `${i + 1}편 ${title} 암기, ${state}`;
 
 type Props = {
@@ -53,38 +53,32 @@ export function DialogueListScreen({ progress, onOpen, onBack }: Props) {
       </View>
       <Bar pct={(done.size / dialogues.length) * 100} color={meta.color} track={colors.border} height={6} />
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: GAP }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
         {dialogues.map((d, i) => {
           const finished = done.has(i);
           const state = finished ? '완료' : i === pos ? '이어서' : '미완료';
           return (
+            <GridCell key={d.id} onLayout={i === pos ? (e) => onCurrentLayout(e.nativeEvent.layout.y) : undefined}>
             <View
-              key={d.id}
-              onLayout={i === pos ? (e) => onCurrentLayout(e.nativeEvent.layout.y) : undefined}
-              style={[
-                styles.card,
-                finished && { backgroundColor: meta.soft, borderColor: meta.soft },
-                i === pos && { borderColor: meta.color, borderWidth: 2 },
-              ]}
+              style={[styles.card, finished && { backgroundColor: meta.soft, borderColor: meta.soft }, i === pos && { borderColor: meta.color, borderWidth: 2 }]}
             >
               <View style={styles.top}>
-                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-                  <Txt size={30} weight={700} color={finished ? meta.deep : colors.ink} tabular style={{ letterSpacing: -0.9 }}>
-                    {String(i + 1)}
-                  </Txt>
-                  <Txt size={16} weight={600} numberOfLines={2} style={{ flex: 1 }}>
-                    {d.title}
-                  </Txt>
-                </View>
+                <Txt size={26} weight={700} color={finished ? meta.deep : colors.ink} tabular style={{ letterSpacing: -0.9 }}>
+                  {String(i + 1)}
+                </Txt>
                 <Txt size={12} weight={500} color={colors.muted}>
                   {finished ? '완료' : i === pos ? '이어서' : `${d.lines.length}줄`}
                 </Txt>
               </View>
+              <Txt size={15} weight={600} numberOfLines={2}>
+                {d.title}
+              </Txt>
               <Txt size={12} color={colors.muted} numberOfLines={1}>
                 {d.expressions.join(' · ')}
               </Txt>
               <Btn label="암기" accessibilityLabel={LABEL(i, d.title, state)} primary accent={colors.ink} height={38} size={15} onPress={() => onOpen(i)} style={{ borderWidth: 0 }} />
             </View>
+            </GridCell>
           );
         })}
       </ScrollView>
@@ -96,10 +90,11 @@ const styles = createStyles(() => ({
   root: { flex: 1, paddingHorizontal: 20, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: {
+    flexGrow: 1,
     minHeight: CARD_H,
     justifyContent: 'space-between',
     gap: 8,
-    padding: 16,
+    padding: 12,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,

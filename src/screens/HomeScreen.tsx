@@ -8,12 +8,13 @@ import { ArrowRightIcon, FlameIcon } from '../components/Icons';
 import { Txt } from '../components/Txt';
 import { DeckId, DeckMeta, cardDecks, deckMeta, decks, setTitle } from '../data/decks';
 import { dialogues } from '../data/dialogues';
+import { passages } from '../data/passages';
 import { Progress, SetRef, dueIds, roundState, todayCount, visibleStreak } from '../progress';
 import { colors, createStyles } from '../theme';
 
 // 아직 아무것도 공부하지 않은 새 사용자인지
 const isFresh = (p: Progress) =>
-  Object.keys(p.sets).length === 0 && p.dialogue.done.length === 0 && Object.keys(p.cards).length === 0 && p.streak === 0;
+  Object.keys(p.sets).length === 0 && p.dialogue.done.length === 0 && p.passage.done.length === 0 && p.passage.round === 1 && Object.keys(p.cards).length === 0 && p.streak === 0;
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -24,6 +25,7 @@ const withCommas = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','
 // 홈의 '이어서' 버튼: 마지막으로 공부한 대화문이나 세트
 const continueOf = (p: Progress): { label: string; set: SetRef | null; deck: DeckId } => {
   if (p.lastDeck === 'dialogue') return { label: `대화문 ${p.dialogue.round}회독 이어서`, set: null, deck: 'dialogue' };
+  if (p.lastDeck === 'passage') return { label: `짧은글 ${p.passage.round}회독 이어서`, set: null, deck: 'passage' };
   const name = deckMeta(p.lastDeck).name;
   if (p.lastSet?.deck === p.lastDeck) {
     const round = roundState(p, p.lastSet).round;
@@ -36,6 +38,9 @@ export const deckStats = (p: Progress, d: DeckMeta) => {
   if (d.id === 'dialogue') {
     const total = dialogues.length;
     return { pct: (p.dialogue.done.length / total) * 100, progress: `${p.dialogue.done.length} / ${total}편` };
+  }
+  if (d.id === 'passage') {
+    return { pct: (p.passage.done.length / passages.length) * 100, progress: `${p.passage.done.length} / ${passages.length}편` };
   }
   const total = cardDecks[d.id].length;
   const done = p.mastered[d.id].length;
@@ -132,10 +137,14 @@ const CARD_GAP = 12;
 const CARD_MAX_H = 150;
 const CARD_MIN_H = 120;
 
-// 복습 카드: 가나·단어·문형·문장은 오늘 복습할 장수, 대화문은 다음 편
+// 복습 카드: 가나·단어·문형·문장은 오늘 복습할 장수, 대화문·짧은글은 다음 편
 const reviewOf = (p: Progress, d: DeckMeta): { big: string; unit: string; note: string; active: boolean } => {
   if (d.id === 'dialogue') {
     return { big: String(p.dialogue.pos + 1), unit: `/ ${dialogues.length}편`, note: '다음 대화문 이어서', active: true };
+  }
+  if (d.id === 'passage') {
+    const index = Math.max(0, passages.findIndex((x) => x.id === p.passage.pos));
+    return { big: String(index + 1), unit: `/ ${passages.length}편`, note: '다음 짧은글 이어서', active: true };
   }
   const n = dueIds(p, d.id).length;
   return n > 0

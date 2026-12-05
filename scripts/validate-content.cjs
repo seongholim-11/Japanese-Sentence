@@ -74,7 +74,7 @@ const scanSensitive = (where, id, s) => {
   for (const w of SENSITIVE) if (s.includes(w)) sensitiveHits.push(`${where} ${id}: '${w}'`);
 };
 
-const stats = { kana: 0, words: 0, patterns: 0, sentences: 0, dialogues: 0 };
+const stats = { kana: 0, words: 0, patterns: 0, sentences: 0, dialogues: 0, passages: 0 };
 const wordIds = new Set();
 const wordKeys = new Set();
 const exampleSet = new Map();
@@ -223,6 +223,37 @@ for (const f of files.filter((x) => x.startsWith('dialogues'))) {
     });
   }
 }
+// 짧은글
+const passageIds = new Set();
+let lastLevel = 0;
+for (const f of files.filter((x) => x.startsWith('passages'))) {
+  for (const p of load(f)) {
+    stats.passages++;
+    if (!/^[a-z0-9-]+$/.test(p.id)) err(f, p.id, 'id 형식');
+    if (passageIds.has(p.id)) err(f, p.id, 'id 중복');
+    passageIds.add(p.id);
+    checkText(f, p.id, 'title', p.title, {});
+    if (!HANGUL.test(p.title) || KANJI.test(p.title) || KANA.test(p.title)) err(f, p.id, `제목은 한글: ${p.title}`);
+    const level = LEVELS.indexOf(p.level);
+    if (level < 0) err(f, p.id, `level '${p.level}'`);
+    else if (level < lastLevel) err(f, p.id, '순서가 N5 → N4 → N3 이 아님');
+    else lastLevel = level;
+    if (!Array.isArray(p.sentences) || p.sentences.length < 5 || p.sentences.length > 8) err(f, p.id, `문장 수 ${p.sentences && p.sentences.length} (5~8)`);
+    (p.sentences || []).forEach((s, i) => {
+      const id = p.id + '#' + (i + 1);
+      if (s.length !== 3) return err(f, id, '3칸 [일본어, 읽기, 한국어]');
+      const [ja, rd, ko] = s;
+      checkText(f, id, 'ja', ja, { ja: true });
+      checkText(f, id, 'reading', rd, { ja: true });
+      checkText(f, id, 'ko', ko, { ko: true });
+      if (/[0-9０-９]/.test(ja)) err(f, id, `숫자는 한자·가나로: ${ja}`);
+      if (!READING_OK.test(rd)) err(f, id, `reading에 가나 아닌 문자: ${rd}`);
+      else if (!alignReading(ja, rd)) err(f, id, `ja와 reading 불일치: ${ja} / ${rd}`);
+      scanSensitive(f, id, ja);
+    });
+  }
+}
+
 // 용어집 검증
 for (const [k, v] of Object.entries(glossary)) {
   if (!Array.isArray(v) || v.length !== 5) { err('glossary', k, '5칸 [읽기, 뜻, 예문, 예문 읽기, 예문 뜻]'); continue; }

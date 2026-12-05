@@ -19,11 +19,15 @@ const NORMAL_RATE = 0.9;
 
 let player: AudioPlayer | null = null;
 // 지금 재생 중인 음성 파일이 끝까지 재생되면 부를 함수
-let onFileDone: (() => void) | null = null;
+let onFileDone: ((ms?: number) => void) | null = null;
+// 지금 파일이 실제로 재생을 시작했는지. 바꾸기 직전 파일의 '끝 상태'를 완료로 착각하지 않는다
+let started = false;
+let playRate = 1;
 // 음성 파일을 불러오거나 재생하다 실패했을 때 (비동기로 알려 온다) 부를 함수
 let onFileError: (() => void) | null = null;
 
 function playFile(source: number, rate: number) {
+  started = false;
   if (!player) {
     player = createAudioPlayer(source);
     player.addListener('playbackStatusUpdate', (status) => {
@@ -34,17 +38,20 @@ function playFile(source: number, rate: number) {
         fail?.();
         return;
       }
+      if (status.playing) started = true;
       // 웹은 끝 지점에서 didJustFinish가 빠질 수 있어, 끝까지 재생하고 멈춘 상태도 끝으로 본다
-      const atEnd = !status.playing && status.duration > 0 && status.currentTime >= status.duration - 0.05;
+      const atEnd = started && !status.playing && status.duration > 0 && status.currentTime >= status.duration - 0.05;
       if (status.didJustFinish || atEnd) {
         const done = onFileDone;
         onFileDone = null;
         onFileError = null;
-        done?.();
+        // 재생에 걸린 시간 = 파일 길이 / 재생 속도
+        done?.(status.duration > 0 ? (status.duration * 1000) / playRate : undefined);
       }
     });
   } else player.replace(source);
-  player.setPlaybackRate(rate / NORMAL_RATE, 'high');
+  playRate = rate / NORMAL_RATE;
+  player.setPlaybackRate(playRate, 'high');
   player.play();
 }
 
@@ -64,20 +71,23 @@ let latest = 0;
 // 미리 만든 음성이 있으면 그것을, 없거나 재생에 실패하면 기기 내장 음성으로 읽는다.
 // voice: 기본 목소리는 main, 대화문에서 나(B)는 alt
 // onDone: 끝까지 읽었을 때만 부른다 (다른 발음이 시작되거나 stopSpeech로 끊기면 부르지 않는다)
-export function speak(text: string, rate: number, voice: VoiceSlot = 'main', onDone?: () => void) {
+export function speak(text: string, rate: number, voice: VoiceSlot = 'main', onDone?: (ms: number) => void) {
   const id = ++latest;
   Speech.stop();
   stopFile();
   prepareAudio().then(() => {
     if (id !== latest) return;
     const file = audioFiles[voice][text];
-    const finish = () => {
-      if (id === latest) onDone?.();
+    let from = Date.now();
+    // ms: 파일 길이를 알면 그 값, 아니면(내장 음성) 재생을 시작한 뒤 흐른 시간
+    const finish = (ms?: number) => {
+      if (id === latest) onDone?.(ms ?? Date.now() - from);
     };
     const builtIn = () => {
       onFileDone = null;
       onFileError = null;
-      Speech.speak(text, { language: 'ja-JP', rate, onDone: finish, onError: finish });
+      from = Date.now();
+      Speech.speak(text, { language: 'ja-JP', rate, onDone: () => finish(), onError: () => finish() });
     };
     if (file != null) {
       try {
@@ -94,6 +104,17 @@ export function speak(text: string, rate: number, voice: VoiceSlot = 'main', onD
     }
     builtIn();
   });
+}
+
+// 백그라운드로 갈 때 쓴다. iOS의 expo-audio는 돌아올 때 재생 중이던 플레이어를 다시 틀기 때문에, 플레이어를 없앤다 (다음 재생 때 새로 만든다)
+export function releaseSpeech() {
+  stopSpeech();
+  try {
+    player?.remove();
+  } catch {
+    // 이미 해제됐으면 무시
+  }
+  player = null;
 }
 
 export function stopSpeech() {

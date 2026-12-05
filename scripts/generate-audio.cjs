@@ -1,7 +1,7 @@
 // 카드 문구를 Google Cloud Text-to-Speech(Chirp 3 HD, ja-JP)로 미리 음성 파일(mp3)로 만든다.
 // 앱이 실행 중에 서버를 부르지 않도록, 개발자 PC에서 한 번만 돌리는 스크립트다.
 //
-// 가나·단어·문형·문장·예문·대화문·표현 설명을 모두 만든다.
+// 가나·단어·문형·문장·예문·대화문·짧은글·표현 설명을 모두 만든다.
 // 목소리는 두 가지다. main(기본)은 가나·단어·문형·문장·예문을 읽고,
 // 대화문에서는 A(상대방)는 main, B(나)는 alt로 번갈아 읽는다.
 //
@@ -69,7 +69,8 @@ function loadData() {
   const { cardDecks, speakText, speakExample } = require(path.join(ROOT, 'src/data/decks.ts'));
   const { dialogues } = require(path.join(ROOT, 'src/data/dialogues.ts'));
   const { explainExpression } = require(path.join(ROOT, 'src/data/expressions.ts'));
-  return { cardDecks, dialogues, explainExpression, speakText, speakExample };
+  const { passages } = require(path.join(ROOT, 'src/data/passages.ts'));
+  return { cardDecks, dialogues, passages, explainExpression, speakText, speakExample };
 }
 
 // 읽기 보정(SSML) 사전: 문구 → SSML. 같은 키(`voice|text`)로 파일을 만들어 앱이 그대로 찾는다
@@ -81,7 +82,7 @@ function loadOverrides() {
 // 앱이 실제로 읽어 주는 문구. src/data/decks.ts 의 speakText·speakExample, DialogueScreen·expressions 의 규칙과 같다.
 // text: 앱이 조회하는 키(표기), say: 합성에 넣는 문자열(기본은 text, --word-source=reading 이면 단어 표제어는 읽기)
 function collectItems(scope) {
-  const { cardDecks, dialogues, explainExpression, speakText, speakExample } = loadData();
+  const { cardDecks, dialogues, passages, explainExpression, speakText, speakExample } = loadData();
   const wordSource = val('word-source', 'surface');
   const items = [];
   for (const [deck, cards] of Object.entries(cardDecks)) {
@@ -92,6 +93,7 @@ function collectItems(scope) {
     if (scope !== 'speakable' && deck !== 'sentences') for (const c of cards) items.push({ text: speakExample(c), kind: `${deck}-example`, voice: 'main' });
   }
   for (const d of dialogues) for (const l of d.lines) items.push({ text: l.ja, kind: 'dialogue', voice: l.who === 'A' ? 'main' : 'alt' });
+  for (const p of passages) for (const s of p.sentences) items.push({ text: s.ja, kind: 'passage', voice: 'main' });
   // 대화문 표현 설명: 표현과 예문 (덱에 있는 표현은 위에서 이미 들어 있다)
   for (const d of dialogues) {
     for (const e of d.expressions) {

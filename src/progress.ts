@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CardDeckId, DeckId, applySetSize, cardDecks, setCards, setCount, validSetSize } from './data/decks';
 import { dialogues } from './data/dialogues';
+import { passages } from './data/passages';
 import { Reminder, defaultReminder } from './reminder';
 import { DAILY_GOAL } from './theme';
 
@@ -67,6 +68,8 @@ export type CardState = { box: number; due: string };
 // 덱 안의 50장짜리 세트 하나
 export type SetRef = { deck: CardDeckId; set: number };
 
+export type PassageState = { round: number; pos: string; done: string[] };
+
 export type Progress = {
   // 세트별 회독 상태. 키는 `${deck}:${set}`, 처음 열 때 만든다
   sets: Record<string, RoundState>;
@@ -74,6 +77,8 @@ export type Progress = {
   mastered: Record<CardDeckId, string[]>;
   // done: 이번 회독에서 외운 대화문 번호(0부터), pos: 이어서 할 차례 (아직 안 한 다음 편)
   dialogue: { round: number; pos: number; done: number[] };
+  // 짧은글: 순번이 아니라 편 id로 저장한다 (나중에 편을 추가·재배열해도 기록이 어긋나지 않게)
+  passage: PassageState;
   // 카드별 간격 복습 상태. 키는 `${deck}:${cardId}`
   cards: Record<string, CardState>;
   // 세트별 퀴즈 최고 점수. 키는 `${deck}:${set}`
@@ -163,6 +168,7 @@ const initialProgress = (): Progress => ({
   sets: {},
   mastered: Object.fromEntries(CARD_DECKS.map((d) => [d, []])) as unknown as Record<CardDeckId, string[]>,
   dialogue: { round: 1, pos: 0, done: [] },
+  passage: { round: 1, pos: passages[0].id, done: [] },
   cards: {},
   quiz: {},
   lastDeck: 'kana',
@@ -193,6 +199,33 @@ const isRealDate = (s: unknown): s is string => {
   return y >= 2000 && y <= 2100 && dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
 };
 const isDeck = (d: unknown): d is CardDeckId => typeof d === 'string' && CARD_DECKS.includes(d as CardDeckId);
+
+// from 다음부터 돌면서 아직 안 한 편의 id. 없으면 null
+const nextPassage = (done: string[], from: number): string | null => {
+  for (let i = 1; i <= passages.length; i++) {
+    const id = passages[(from + i) % passages.length].id;
+    if (!done.includes(id)) return id;
+  }
+  return null;
+};
+
+export const sanitizePassage = (raw: unknown): PassageState => {
+  const r: Record<string, unknown> = isObj(raw) ? raw : {};
+  const ids = new Set(passages.map((x) => x.id));
+  let done = uniq(strList(r.done).filter((id) => ids.has(id)));
+  if (done.length >= passages.length) done = [];
+  const pos = typeof r.pos === 'string' && ids.has(r.pos) && !done.includes(r.pos) ? r.pos : (nextPassage(done, -1) as string);
+  return { round: isInt(r.round, 1) ? r.round : 1, pos, done };
+};
+
+// 한 편을 다 외웠을 때의 상태 전이. first: 이번 회독에서 처음 완료, next: 다음에 할 편 (회독이 끝나면 null)
+export const finishPassage = (s: PassageState, id: string): { state: PassageState; first: boolean; next: string | null } => {
+  const first = !s.done.includes(id);
+  const done = first ? s.done.concat([id]) : s.done;
+  const next = nextPassage(done, passages.findIndex((x) => x.id === id));
+  const state = next === null ? { round: s.round + 1, pos: passages[0].id, done: [] } : { round: s.round, pos: next, done };
+  return { state, first, next };
+};
 
 export const sanitize = (rawIn: unknown): Progress => {
   const raw: Record<string, unknown> = isObj(rawIn) ? rawIn : {};
@@ -253,7 +286,7 @@ export const sanitize = (rawIn: unknown): Progress => {
 
   const ls = isObj(raw.lastSet) ? raw.lastSet : null;
   if (ls && isDeck(ls.deck) && isInt(ls.set) && p.sets[setKey({ deck: ls.deck, set: ls.set })]) p.lastSet = { deck: ls.deck, set: ls.set };
-  p.lastDeck = raw.lastDeck === 'dialogue' || isDeck(raw.lastDeck) ? (raw.lastDeck as DeckId) : 'kana';
+  p.lastDeck = raw.lastDeck === 'dialogue' || raw.lastDeck === 'passage' || isDeck(raw.lastDeck) ? (raw.lastDeck as DeckId) : 'kana';
 
   const rd: Record<string, unknown> = isObj(raw.dialogue) ? raw.dialogue : {};
   const pos = isInt(rd.pos) ? Math.min(rd.pos, dialogues.length - 1) : 0;
@@ -264,6 +297,8 @@ export const sanitize = (rawIn: unknown): Progress => {
     pos,
     done: uniq(doneList.filter((n): n is number => isInt(n, 0, dialogues.length - 1))),
   };
+
+  p.passage = sanitizePassage(raw.passage);
 
   const rt: Record<string, unknown> = isObj(raw.today) ? raw.today : {};
   const today = dateKey();
@@ -543,6 +578,15 @@ export function useProgress() {
     return finished ? null : next;
   }, [update]);
 
+  // 짧은글 한 편을 다 외웠다고 기록한다. 돌려주는 값: 다음 편 id, 회독이 끝나면 null
+  const completePassage = useCallback((id: string): string | null => {
+    const p = ref.current;
+    if (!p) return null;
+    const { first, next } = finishPassage(p.passage, id);
+    update((cur) => ({ ...cur, ...(first ? recordStudy(cur) : {}), lastDeck: 'passage', passage: finishPassage(cur.passage, id).state }));
+    return next;
+  }, [update]);
+
   // 직전 채점을 취소한다. 설정과 즐겨찾기는 지금 값을 유지하고, 나머지는 채점 전으로 되돌린다
   const undoLastGrade = useCallback(() => {
     if (!lastGrade) return;
@@ -598,5 +642,5 @@ export function useProgress() {
 
   const setPrefs = useCallback((prefs: Partial<Prefs>) => update((p) => ({ ...p, prefs: { ...p.prefs, ...prefs } })), [update]);
 
-  return { progress, loadError, saveError, resetNotice, dismissResetNotice, lastGrade, undoLastGrade, clearLastGrade, resetAll, restoreProgress, retryLoad: load, retrySave, toggleFavorite, setPrefs, setSetSize, setLastDeck, openSet, mark, review, quizAnswer, recordQuiz, completeDialogue, setGoal };
+  return { progress, loadError, saveError, resetNotice, dismissResetNotice, lastGrade, undoLastGrade, clearLastGrade, resetAll, restoreProgress, retryLoad: load, retrySave, toggleFavorite, setPrefs, setSetSize, setLastDeck, openSet, mark, review, quizAnswer, recordQuiz, completeDialogue, completePassage, setGoal };
 }

@@ -432,7 +432,7 @@ export function SettingsScreen({
               발음
             </Txt>
             <Txt size={13} color={colors.muted}>
-              카드의 스피커 버튼과 대화문에서 읽어 주는 속도예요.
+              카드의 스피커 버튼과 대화문·짧은글에서 읽어 주는 속도예요.
             </Txt>
           </View>
           <View style={styles.presets}>
@@ -649,7 +649,7 @@ export function SettingsScreen({
                       이 백업으로 바꿀까요?
                     </Txt>
                     <Txt size={13} color={colors.muted} lineHeight={1.5}>
-                      {`외운 카드 ${Object.values(preview.progress.mastered).reduce((n, ids) => n + ids.length, 0)}장 · 공부한 날 ${preview.progress.studyDays}일 · 연속 ${preview.progress.streak}일 · 외운 대화문 ${preview.progress.dialogue.done.length}편`}
+                      {`외운 카드 ${Object.values(preview.progress.mastered).reduce((n, ids) => n + ids.length, 0)}장 · 공부한 날 ${preview.progress.studyDays}일 · 연속 ${preview.progress.streak}일 · 외운 대화문 ${preview.progress.dialogue.done.length}편 · 외운 짧은글 ${preview.progress.passage.done.length}편`}
                     </Txt>
                     {preview.exportedAt && (
                       <Txt size={12} color={colors.muted}>
@@ -796,7 +796,7 @@ export function SettingsScreen({
           <>
           <View style={{ gap: 10 }}>
             <Txt size={13} color={colors.muted} lineHeight={1.6}>
-              단어·문형·문장·대화문과 한국어 뜻, 읽기, 예문은 이 앱을 위해 직접 작성했어요. 외부 사전이나 교재의 내용을 앱에 담지 않았어요.
+              단어·문형·문장·대화문·짧은글과 한국어 뜻, 읽기, 예문은 이 앱을 위해 직접 작성했어요. 외부 사전이나 교재의 내용을 앱에 담지 않았어요.
             </Txt>
             <Txt size={13} color={colors.muted} lineHeight={1.6}>
               JLPT N5·N4·N3 표시는 학습 수준을 가늠하기 위한 비공식 구분이에요. JLPT는 공식 단어 목록을 공개하지 않으며, 이 앱은 시험 주최 측과 관계가 없어요.

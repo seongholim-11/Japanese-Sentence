@@ -1,8 +1,9 @@
-import { ComponentRef, useEffect, useRef } from 'react';
+import { ComponentRef, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bar, Btn, IconButton } from '../components/Bits';
+import { GridCell, grid } from '../components/Grid';
 import { Txt } from '../components/Txt';
 import { CardDeckId, cardDecks, deckMeta, getSetSize, setCards, setCount, setRange, setTitle, usesSetSize } from '../data/decks';
 import { Progress, SetRef, roundState, setKey } from '../progress';
@@ -10,7 +11,6 @@ import { weakIds } from '../weak';
 import { colors, createStyles } from '../theme';
 
 const CARD_H = 156;
-const GAP = 12;
 
 const withCommas = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
@@ -23,7 +23,7 @@ type Props = {
   onBack: () => void;
 };
 
-// 세트마다 큰 카드 하나: 암기와 퀴즈 버튼이 들어 있다
+// 세트마다 카드 하나(2열): 암기와 퀴즈 버튼이 들어 있다
 export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -35,9 +35,12 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
   const weak = weakIds(progress, deck).length;
 
   // 마지막으로 공부한 세트가 보이는 위치에서 시작한다
-  useEffect(() => {
-    scroll.current?.scrollTo({ y: Math.max(0, last * (CARD_H + GAP) - 8), animated: false });
-  }, []);
+  const scrolled = useRef(false);
+  const onLastLayout = (y: number) => {
+    if (scrolled.current) return;
+    scrolled.current = true;
+    scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
+  };
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 20) }]}>
@@ -60,7 +63,7 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
         <Btn label={`헷갈린 카드 ${weak > 20 ? '20장 먼저 ' : ''}복습 (${weak}장)`} height={38} size={14} onPress={() => onWeak(deck)} />
       )}
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: GAP }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={grid} showsVerticalScrollIndicator={false}>
         {Array.from({ length: count }, (_, set) => {
           const ref = { deck, set };
           const cards = setCards(deck, set);
@@ -70,8 +73,8 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
           const quiz = progress.quiz[setKey(ref)];
           const complete = done === cards.length;
           return (
+            <GridCell key={set} onLayout={set === last ? (e) => onLastLayout(e.nativeEvent.layout.y) : undefined}>
             <View
-              key={set}
               style={[
                 styles.card,
                 complete && { backgroundColor: meta.soft, borderColor: meta.soft },
@@ -79,8 +82,8 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
               ]}
             >
               <View style={styles.top}>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-                  <Txt size={usesSetSize(deck) ? 30 : 22} weight={700} color={complete ? meta.deep : colors.ink} tabular style={{ letterSpacing: -0.9 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
+                  <Txt size={usesSetSize(deck) ? 30 : 17} weight={700} color={complete ? meta.deep : colors.ink} tabular style={{ letterSpacing: -0.9 }}>
                     {usesSetSize(deck) ? String(set + 1) : setTitle(deck, set)}
                   </Txt>
                   {usesSetSize(deck) && (
@@ -91,15 +94,17 @@ export function SetsScreen({ deck, progress, onStudy, onQuiz, onWeak, onBack }: 
                 </View>
                 <Txt size={12} weight={500} color={colors.muted} tabular>
                   {`${started ? `${round}회독 · ` : ''}${done} / ${cards.length}장`}
-                  {quiz ? ` · 퀴즈 ${quiz.best}/${quiz.total}` : ''}
+                  {quiz ? `
+퀴즈 ${quiz.best}/${quiz.total}` : ''}
                 </Txt>
               </View>
               <Bar pct={(done / cards.length) * 100} color={meta.color} track={colors.track} height={4} />
               <View style={styles.actions}>
-                <Btn label="암기" primary accent={colors.ink} height={38} size={15} onPress={() => onStudy(ref)} style={{ flex: 1, borderWidth: 0 }} />
-                <Btn label="퀴즈" primary accent={meta.color} height={38} size={15} onPress={() => onQuiz(ref)} style={{ flex: 1, borderWidth: 0 }} />
+                <Btn label="암기" primary accent={colors.ink} height={38} size={15} onPress={() => onStudy(ref)} style={{ flex: 1, borderWidth: 0, paddingHorizontal: 4 }} />
+                <Btn label="퀴즈" primary accent={meta.color} height={38} size={15} onPress={() => onQuiz(ref)} style={{ flex: 1, borderWidth: 0, paddingHorizontal: 4 }} />
               </View>
             </View>
+            </GridCell>
           );
         })}
       </ScrollView>
@@ -111,14 +116,16 @@ const styles = createStyles(() => ({
   root: { flex: 1, paddingHorizontal: 20, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: {
-    height: CARD_H,
+    flexGrow: 1,
+    minHeight: CARD_H,
     justifyContent: 'space-between',
-    padding: 16,
+    gap: 8,
+    padding: 12,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 22,
   },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  actions: { flexDirection: 'row', gap: 10 },
+  top: { gap: 4 },
+  actions: { flexDirection: 'row', gap: 8 },
 }));

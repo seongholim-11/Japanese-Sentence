@@ -1,6 +1,6 @@
 # 링고루프 일본어 (Japanese-Sentence)
 
-한국어 사용자가 일본어 가나·단어·문형·문장·대화문을 **카드로 여러 번 돌려 보며(회독) 익히는** 오프라인 학습 앱. 영어 회독 앱 "링고루프"(`English-Sentence`)를 복사해 만든 별도 앱이에요. Expo SDK 58 · React Native 0.88 · TypeScript.
+한국어 사용자가 일본어 가나·단어·문형·문장·대화문·짧은글을 **카드로 여러 번 돌려 보며(회독) 익히는** 오프라인 학습 앱. 영어 회독 앱 "링고루프"(`English-Sentence`)를 복사해 만든 별도 앱이에요. Expo SDK 58 · React Native 0.88 · TypeScript.
 
 - 기획·결정: `docs/DECISIONS.md`(확정 17개)가 가장 우선, `docs/01~04`, `prompts/`
 - 진행 상황: `docs/PROGRESS.md`, 막힌 것: `docs/BLOCKERS.md`
@@ -8,7 +8,7 @@
 
 ## 콘텐츠 (2026-11-13 기준)
 
-가나 208 · 단어 2,521(N5 696 · N4 863 · N3 962, 비공식 구분) · 문형·표현 212 · 문장 850 · 대화문 82편(492줄). 모두 직접 작성했고 외부 데이터는 포함하지 않아요(`NOTICES.md`).
+가나 208 · 단어 2,521(N5 696 · N4 863 · N3 962, 비공식 구분) · 문형·표현 212 · 문장 850 · 대화문 82편(492줄) · 짧은글 30편(152문장). 모두 직접 작성했고 외부 데이터는 포함하지 않아요(`NOTICES.md`).
 
 ## 개발
 
@@ -37,7 +37,7 @@ node scripts/check-audio.cjs        # 앱이 읽는 문구 ↔ 파일 존재 점
 ## 구조
 
 ```
-src/data/content/json/   콘텐츠 JSON (words-*, patterns-*, sentences-*, dialogues-*, glossary*, kana)
+src/data/content/json/   콘텐츠 JSON (words-*, patterns-*, sentences-*, dialogues-*, passages-*, glossary*, kana)
 src/data/*.ts            카드·덱·대화문·용어집 로딩 (스키마 매핑)
 src/quiz.ts search.ts progress.ts speech.ts ...
 scripts/                 검증·음성·읽기 대조 스크립트

@@ -22,6 +22,7 @@ for (const f of fs.readdirSync(DIR).sort()) {
   else if (f.startsWith('patterns')) for (const r of data) items.push([f, r[0], 'exReading', r[4], r[5]]);
   else if (f.startsWith('sentences')) for (const r of data) items.push([f, r[1], 'reading', r[1], r[2]]);
   else if (f.startsWith('dialogues')) for (const d of data) d.lines.forEach((l, i) => { const a = l.length === 4; items.push([f, `${d.id}#${i + 1}`, 'reading', a ? l[1] : l[0], a ? l[2] : l[1]]); });
+  else if (f.startsWith('passages')) for (const p of data) p.sentences.forEach((s, i) => items.push([f, `${p.id}#${i + 1}`, 'reading', s[0], s[1]]));
   else if (f.startsWith('glossary')) for (const [k, v] of Object.entries(data)) { items.push([f, k, 'reading', k, v[0]]); items.push([f, k, 'exReading', v[2], v[3]]); }
 }
 

@@ -18,8 +18,9 @@ for (const [k, v, max] of rows) {
 }
 const d = load('src/data/decks.ts').cardDecks;
 const dl = load('src/data/dialogues.ts').dialogues;
+const ps = load('src/data/passages.ts').passages;
 const fmt = (n) => n.toLocaleString('en-US');
-const must = [`가나 ${d.kana.length}장`, `단어 ${fmt(d.words.length)}장`, `문형·표현 ${d.patterns.length}장`, `문장 ${d.sentences.length}장`, `대화문 ${dl.length}편`];
+const must = [`가나 ${d.kana.length}장`, `단어 ${fmt(d.words.length)}장`, `문형·표현 ${d.patterns.length}장`, `문장 ${d.sentences.length}장`, `대화문 ${dl.length}편`, `짧은글 ${ps.length}편`];
 for (const m of must) if (!desc.includes(m)) { console.log(`설명의 수량이 데이터와 다름: ${m} 없음 ✗`); bad++; }
 if (!bad) console.log('스토어 문구 점검 통과 ✓');
 process.exit(bad ? 1 : 0);

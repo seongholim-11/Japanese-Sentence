@@ -10,6 +10,7 @@ const OUT = path.join(ROOT, 'assets', 'audio');
 const { cardDecks, speakText, speakExample } = load('src/data/decks.ts');
 const { dialogues } = load('src/data/dialogues.ts');
 const { explainExpression } = load('src/data/expressions.ts');
+const { passages } = load('src/data/passages.ts');
 
 // 읽을 문구 모으기 (voice|text)
 const need = new Map();
@@ -21,6 +22,7 @@ for (const [deck, cards] of Object.entries(cardDecks)) {
   }
 }
 for (const d of dialogues) for (const l of d.lines) add(l.who === 'A' ? 'main' : 'alt', l.ja, 'dialogue');
+for (const p of passages) for (const s of p.sentences) add('main', s.ja, 'passage');
 for (const d of dialogues) {
   for (const e of d.expressions) {
     const info = explainExpression(e);

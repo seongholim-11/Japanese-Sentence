@@ -120,6 +120,28 @@ ok(!backup.parseBackup('').ok && !backup.parseBackup('{').ok && !backup.parseBac
 ok(backup.BACKUP_APP === 'lingoloop-ja', 'BACKUP_APP');
 console.log('백업: 완료');
 
+// ── 3-2. 짧은글 진도 ────────────────────────────────────
+const { passages } = load('src/data/passages.ts');
+const ids = passages.map((p) => p.id);
+const fresh = { round: 1, pos: ids[0], done: [] };
+for (const j of [undefined, null, 5, {}, { pos: 3, done: 'x' }, { round: -1, pos: '없는편', done: ['없는편', 7] }]) {
+  assert.deepStrictEqual(progress.sanitizePassage(j), fresh, `sanitizePassage(${JSON.stringify(j)})`);
+}
+assert.deepStrictEqual(progress.sanitizePassage({ round: 2, pos: ids[0], done: [ids[0], ids[0]] }), { round: 2, pos: ids[1], done: [ids[0]] });
+assert.deepStrictEqual(progress.sanitizePassage({ round: 2, pos: ids[3], done: ids }), { round: 2, pos: ids[3], done: [] });
+const one = progress.finishPassage(fresh, ids[0]);
+assert.deepStrictEqual(one, { state: { round: 1, pos: ids[1], done: [ids[0]] }, first: true, next: ids[1] });
+assert.strictEqual(progress.finishPassage(one.state, ids[0]).first, false);
+const last = progress.finishPassage({ round: 1, pos: ids[ids.length - 1], done: ids.slice(0, -1) }, ids[ids.length - 1]);
+assert.deepStrictEqual(last, { state: { round: 2, pos: ids[0], done: [] }, first: true, next: null });
+assert.strictEqual(progress.finishPassage({ round: 1, pos: ids[0], done: [] }, ids[ids.length - 1]).next, ids[0]);
+const old = progress.sanitize({ dialogue: { round: 3, pos: 2, done: [0, 1] }, lastDeck: 'dialogue' });
+ok(old.dialogue.round === 3 && old.dialogue.done.length === 2 && old.passage.done.length === 0, '1.0.1 저장본의 기존 기록 유지');
+ok(progress.sanitize({ lastDeck: 'passage' }).lastDeck === 'passage', 'lastDeck passage 유지');
+const saved = backup.parseBackup(backup.makeBackup(progress.sanitize({ passage: one.state })));
+ok(saved.ok && saved.progress.passage.done[0] === ids[0], '백업에 짧은글 기록 포함');
+console.log('짧은글 진도: 완료');
+
 // ── 4. 검색 ─────────────────────────────────────────────
 const has = (q, id) => search.searchCards(q).some((h) => h.card.id === id || h.card.front === id);
 ok(has('たべる', '食べる#たべる'), '히라가나 검색으로 한자 단어를 못 찾음');

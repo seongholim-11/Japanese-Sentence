@@ -30,7 +30,7 @@ export type Card = {
 };
 
 export type CardDeckId = 'kana' | 'words' | 'patterns' | 'sentences';
-export type DeckId = CardDeckId | 'dialogue';
+export type DeckId = CardDeckId | 'dialogue' | 'passage';
 
 export type DeckMeta = {
   id: DeckId;
@@ -133,6 +133,7 @@ export const decks: DeckMeta[] = [
   deckMeta0({ id: 'patterns', name: '문형·표현', sub: '文型・表現', mono: '〜', color: '#E8752A', bigFront: true }, { soft: '#FDEBDD', deep: '#A84A10' }, { soft: '#3D2A1B', deep: '#F5A872' }),
   deckMeta0({ id: 'sentences', name: '문장', sub: '文', mono: '文', color: '#1A9E7A', bigFront: false }, { soft: '#DDF3EC', deep: '#0F6E54' }, { soft: '#18362D', deep: '#6FD6B5' }),
   deckMeta0({ id: 'dialogue', name: '대화문', sub: '会話', mono: '話', color: '#7A4DE0', bigFront: false }, { soft: '#ECE4FB', deep: '#5630B0' }, { soft: '#2D2347', deep: '#B9A0F5' }),
+  deckMeta0({ id: 'passage', name: '짧은글', sub: '短文', mono: '短', color: '#0E86B8', bigFront: false }, { soft: '#DCF0F8', deep: '#0A5F83' }, { soft: '#16323F', deep: '#7FCBEB' }),
 ];
 
 export const deckMeta = (id: DeckId): DeckMeta => decks.find((d) => d.id === id) ?? decks[1];

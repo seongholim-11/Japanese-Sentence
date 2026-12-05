@@ -114,7 +114,7 @@ eas submit --platform ios --latest
 
 ## 부록. 스크린샷 크기별 폴더 (업로드 오류 "파일 크기가 유효하지 않습니다" 대응)
 
-App Store Connect는 **칸마다 허용 크기가 정해져 있어요.** 올리려는 칸의 안내 문구를 보고 아래 폴더에서 고르세요(모두 알파 채널 없는 RGB PNG, 6장씩).
+App Store Connect는 **칸마다 허용 크기가 정해져 있어요.** 올리려는 칸의 안내 문구를 보고 아래 폴더에서 고르세요(모두 알파 채널 없는 RGB PNG, 8장씩).
 
 | 칸 | 폴더 (크기) |
 | --- | --- |
@@ -139,3 +139,22 @@ App Store Connect는 **칸마다 허용 크기가 정해져 있어요.** 올리�
 4. App Store Connect > 앱 버전 > "빌드"에서 **새 빌드를 선택**하고, 앱 심사 정보 > 메모에 `docs/review-notes.md`의 영문 블록을 붙인 뒤 다시 제출해요.
 
 확인 못 한 것: 실기기 동작, 새 가나 세트 화면, 수정한 음성의 실제 발음, `expo` 패치 버전 차이 1건(`npx expo install --check`로 확인, 빌드엔 영향 없음).
+
+## 부록 3. 1.1.0 (짧은글 덱) 출시 순서 (2026-12-05 기준)
+
+1.0.1은 배포 완료. 작업 브랜치는 `feature/passage-deck`. 코드·음성(7,413개, 누락 0)·스토어 문구·스크린샷은 준비됐어요.
+
+1. 짧은글 몇 편을 직접 들어 읽기를 확인해요(七時半, 一日, 一人で, 十分=じゅっぷん, 三分, 三日). 틀리면 `audio-overrides.json`에 보정하고 해당 mp3를 지운 뒤 `npm run audio`.
+2. 커밋하고 `main`에 합쳐 푸시해요. `site/` 문구가 함께 배포돼요.
+3. `eas build --platform ios --profile production` (새 네이티브 모듈 `expo-keep-awake` 포함) → `eas submit --platform ios --latest`. Apple 로그인은 직접.
+4. TestFlight 실기기 확인
+   - 따라 읽기의 쉼 길이, 재생 중 화면이 꺼지지 않는지
+   - 재생 중 홈으로 나갔다가 돌아왔을 때 소리가 다시 나지 않는지
+   - 무음 스위치를 켠 상태의 소리
+   - 큰 글자 설정에서 덱 목록과 2열 세트 목록
+   - 1.0.1에서 업데이트해도 학습 기록이 남는지
+5. App Store Connect에서 버전 `1.1.0`을 만들고 `docs/store-listing.md`의 부제·키워드·프로모션·설명·새로운 기능을 붙여 넣어요.
+6. 스크린샷은 `docs/store-previews/iphone-6.9`와 `ipad-13`(칸 크기가 다르면 크기별 폴더)에서 01~08 순서로 교체해요.
+7. 심사 메모에 `docs/review-notes.md`의 "1.1.0 Notes"를 붙이고 빌드를 선택해 제출해요.
+
+스크린샷을 다시 만들 때: `npx expo start --web --port 8099` 실행 후 `capture.cjs`, `capture.cjs ipad`, `build.cjs`, `build.cjs ipad`, `resize.cjs`.
