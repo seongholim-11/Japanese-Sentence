@@ -12,6 +12,7 @@ const stubs = {
   'expo-notifications': { setNotificationHandler: () => {}, getPermissionsAsync: async () => ({}), requestPermissionsAsync: async () => ({}), scheduleNotificationAsync: async () => '', cancelAllScheduledNotificationsAsync: async () => {}, setNotificationChannelAsync: async () => {}, SchedulableTriggerInputTypes: {}, AndroidImportance: {} },
   'expo-audio': {},
   'expo-speech': {},
+  'expo-store-review': {},
 };
 
 const origResolve = Module._resolveFilename;

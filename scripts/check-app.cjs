@@ -142,6 +142,16 @@ const saved = backup.parseBackup(backup.makeBackup(progress.sanitize({ passage: 
 ok(saved.ok && saved.progress.passage.done[0] === ids[0], '백업에 짧은글 기록 포함');
 console.log('짧은글 진도: 완료');
 
+// ── 3-3. 평점 요청 ──────────────────────────────────────
+const { shouldAskReview } = load('src/reviewPrompt.ts');
+assert.strictEqual(shouldAskReview(2, null, '2026-12-08'), false, '공부한 날 2일');
+assert.strictEqual(shouldAskReview(3, null, '2026-12-08'), true, '공부한 날 3일');
+assert.strictEqual(shouldAskReview(10, '2026-12-08', '2026-12-08'), false, '같은 날');
+assert.strictEqual(shouldAskReview(10, '2026-08-11', '2026-12-08'), false, '119일');
+assert.strictEqual(shouldAskReview(10, '2026-08-10', '2026-12-08'), true, '120일');
+assert.strictEqual(shouldAskReview(10, 'garbage', '2026-12-08'), true, '깨진 날짜');
+console.log('평점 요청: 완료');
+
 // ── 4. 검색 ─────────────────────────────────────────────
 const has = (q, id) => search.searchCards(q).some((h) => h.card.id === id || h.card.front === id);
 ok(has('たべる', '食べる#たべる'), '히라가나 검색으로 한자 단어를 못 찾음');
