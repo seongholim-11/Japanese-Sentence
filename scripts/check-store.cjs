@@ -1,7 +1,7 @@
 // 스토어 문구 글자 수와 카드 수 일치를 점검한다. 사용: node scripts/check-store.cjs
 const fs = require('fs');
 const { load } = require('./lib/ts-loader.cjs');
-const t = fs.readFileSync('docs/store-listing.md', 'utf8');
+const t = fs.readFileSync('docs/store-listing.md', 'utf8').replace(/\r\n/g, '\n'); // Windows 줄바꿈(CRLF)이어도 동작하게
 const len = (s) => [...s].length;
 const get = (re) => (t.match(re) || [])[1] || '';
 const name = get(/\| 앱 이름 \(30자 이하\) \| (.+?) \|/);

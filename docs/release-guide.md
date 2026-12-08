@@ -13,7 +13,7 @@
 | 앱 이름 / Bundle ID | 링고루프 일본어 / `com.damadu.lingoloop.ja` — **App Store Connect에서 사용 가능 여부 확인 필요** |
 | 버전 / 빌드 번호 | `1.0.0`, 빌드 번호는 `eas.json`의 `autoIncrement`로 자동 증가. `eas init` 전이라 프로젝트 ID는 아직 없음 |
 | GitHub 저장소 / Pages | 완료: https://github.com/seongholim-11/Japanese-Sentence (공개, `main` 푸시됨), 배포 성공 |
-| 개인정보처리방침 / 지원 URL | 열림 확인(200): https://seongholim-11.github.io/Japanese-Sentence/privacy/ , .../support/ |
+| 개인정보처리방침 / 지원 URL | 열림 확인(200): https://seongholim-11.github.io/lingoloop-ja-site/privacy/ , .../support/ |
 | 스토어 문구 | `docs/store-listing.md` (글자 수 통과) |
 | 스크린샷·미리보기 | iPhone 6.9형 6장(1320×2868) `docs/store-previews/iphone-6.9/`, iPad 13형 6장(2064×2752) `docs/store-previews/ipad-13/`. 웹 캡처 합성이라 상태바가 없음. **헤더·검색 결과·유니버설 이미지는 없음** |
 | 직접 확인 못 한 것 | 실기기 동작 전부, iOS 빌드·서명·업로드, 앱스토어 이름 중복, **음성 청취 품질**(음성은 Aoede/Charon 임시 지정), Google Cloud TTS 요금·약관 |

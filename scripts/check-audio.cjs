@@ -59,7 +59,7 @@ const manifest = fs.readFileSync(path.join(ROOT, 'src', 'audio', 'manifest.ts'),
 const inMan = new Map();
 let pathBad = 0;
 let voice = null;
-for (const line of manifest.split(String.fromCharCode(10))) {
+for (const line of manifest.split(/\r?\n/)) {
   const v = line.match(/^  (main|alt): [{]/);
   if (v) { voice = v[1]; continue; }
   const m = line.match(/^ {4}(".*"): require[(]'([^']+[.]mp3)'[)],$/);

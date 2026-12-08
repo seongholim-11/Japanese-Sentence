@@ -49,8 +49,8 @@ None. Features and content are identical in all regions. The interface language 
 6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
 The app is not in a regulated industry. It contains no third-party protected content such as dictionaries, textbooks, or JLPT past exams; all study content is original. Bundled fonts (Noto Sans JP, IBM Plex Sans KR, Space Grotesk) are licensed under the SIL Open Font License; the notices are shown in Settings > Licenses.
 
-Privacy policy: https://seongholim-11.github.io/Japanese-Sentence/privacy/
-Support: https://seongholim-11.github.io/Japanese-Sentence/support/
+Privacy policy: https://seongholim-11.github.io/lingoloop-ja-site/privacy/
+Support: https://seongholim-11.github.io/lingoloop-ja-site/support/
 ```
 
 ## 확인 후 제출 전에

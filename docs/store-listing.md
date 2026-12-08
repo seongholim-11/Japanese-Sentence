@@ -13,8 +13,8 @@
 | 카테고리 | 교육 (보조: 참고) |
 | 가격 | 무료 · 광고 없음 · 가입 없음 · 인앱 구매 없음 |
 | 연령 등급 목표 | 13+ (아래 근거 참고) |
-| 지원 URL | https://seongholim-11.github.io/Japanese-Sentence/support/ |
-| 개인정보처리방침 URL | https://seongholim-11.github.io/Japanese-Sentence/privacy/ |
+| 지원 URL | https://seongholim-11.github.io/lingoloop-ja-site/support/ |
+| 개인정보처리방침 URL | https://seongholim-11.github.io/lingoloop-ja-site/privacy/ |
 | 저작권 | 2026 damadu |
 
 ## 프로모션 텍스트 (170자 이하)
