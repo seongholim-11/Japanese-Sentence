@@ -158,3 +158,23 @@ App Store Connect는 **칸마다 허용 크기가 정해져 있어요.** 올리�
 7. 심사 메모에 `docs/review-notes.md`의 "1.1.0 Notes"를 붙이고 빌드를 선택해 제출해요.
 
 스크린샷을 다시 만들 때: `npx expo start --web --port 8099` 실행 후 `capture.cjs`, `capture.cjs ipad`, `build.cjs`, `build.cjs ipad`, `resize.cjs`.
+
+## 부록 4. 1.2.0 (평점 요청) 출시 순서 (2026-12-08 기준)
+
+바뀐 것: 성취한 순간(세트 회독 완료, 대화문·짧은글 '다 외웠어요')의 1초 뒤에 Apple 기본 평점 창을 요청해요. 공부한 날 3일 이상, 120일에 한 번. 새 네이티브 모듈 `expo-store-review`가 있어 새 빌드가 필요해요.
+
+1. 1.1.0이 승인·배포됐는지 확인해요.
+2. `eas build --platform ios --profile production` → `eas submit --platform ios --latest`.
+3. TestFlight에서 학습 흐름이 그대로인지 확인해요. **평점 창은 TestFlight에서 뜨지 않아요.** 배포 후에도 iOS가 띄울지 정하며 연 3회까지만 보여요.
+4. App Store Connect에서 버전 `1.2.0`을 만들고 `docs/store-listing.md`의 "이 버전의 새로운 기능 (1.2.0)"을 붙인 뒤 빌드를 선택해 제출해요. 평점 요청은 새 기능으로 광고하지 않아요.
+
+### 지원 URL 변경과 저장소 비공개 전환 (실행 전에 확인받기)
+
+현재 `Japanese-Sentence` 저장소는 공개이고, 지원·방침 페이지가 이 저장소의 GitHub Pages에 있어요. 무료 계정에서는 비공개로 바꾸면 Pages가 내려갈 수 있어서 순서를 지켜야 해요.
+
+1. App Store Connect의 지원 URL을 `https://seongholim-11.github.io/lingoloop-ja-site/support/`로, 개인정보처리방침 URL을 `https://seongholim-11.github.io/lingoloop-ja-site/privacy/`로 바꿔요.
+2. 앱 안의 링크(`src/links.ts`)가 새 주소인 상태로 빌드해요. 빌드 전에 이 변경이 커밋됐는지 확인해요.
+3. 제출하고 승인·배포를 기다려요.
+4. 그 뒤 `gh repo edit seongholim-11/Japanese-Sentence --visibility private --accept-visibility-change-consequences`.
+
+주의: 업데이트하지 않은 사용자의 1.1.0 이하 앱은 옛 주소로 링크해요. 비공개로 바꾸면 그 링크는 열리지 않아요.
